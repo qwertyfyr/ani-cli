@@ -1,6 +1,5 @@
 import subprocess
 import webbrowser
-import getpass
 from config import CLIENT_ID, KEYCHAIN_SERVICE
 
 def get_token():
