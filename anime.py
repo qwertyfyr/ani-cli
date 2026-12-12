@@ -1,5 +1,5 @@
 import argparse
-
+from display import display_avatar
 from config import YELLOW, RESET, STAR
 from auth import login
 import anilist
@@ -12,6 +12,9 @@ def main():
 
     commands.add_parser("login")
     commands.add_parser("whoami")
+
+    user = commands.add_parser("user")
+    user.add_argument("username")
 
     search = commands.add_parser("search")
     search.add_argument("title")
@@ -87,6 +90,20 @@ def main():
     elif args.command == "whoami":
         user = anilist.get_user()
         print(f'Logged in as : {user["name"]}')
+    elif args.command == "user":
+        user = anilist.user(args.username)
+
+        if user is None:
+            print("User not found.")
+            return
+
+        print(f"\nUsername: {user["name"]}")
+        avatar = user["avatar"]["medium"]
+
+        if avatar:
+            display_avatar(avatar)
+        print(f"User ID: {user["id"]}")
+        print(f"Profile: {user["siteUrl"]}")
 
 
 def select_anime(anime_list):

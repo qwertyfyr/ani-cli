@@ -184,3 +184,22 @@ def favourite_anime(anime_id):
     return graphql(mutation, {"animeId": anime_id}, token=get_token())[
         "ToggleFavourite"
     ]
+
+
+def user(username):
+    query = """
+    query($username: String) {
+     User(
+         name: $username
+     )   {
+            id
+            name
+            avatar {
+                medium
+            }
+            siteUrl
+        }
+    }
+    """
+    data = graphql(query, {"username": username})
+    return data["User"]
