@@ -24,6 +24,31 @@ def main():
     watchlist = commands.add_parser("list")
     watchlist.add_argument("username")
     
+    status = watchlist.add_mutually_exclusive_group()
+    
+    status.add_argument(
+        "-c", "--completed",
+        action="store_true",
+        help="Show completed anime"
+    )
+    
+    status.add_argument(
+        "-p", "--planning",
+        action="store_true",
+        help="Show planned anime"
+    )
+    
+    status.add_argument(
+        "-d", "--dropped",
+        action="store_true",
+        help="Show dropped anime"
+    )
+    
+    status.add_argument(
+        "-a", "--all",
+        action="store_true",
+        help="Show all anime"
+    )
     
     args = parser.parse_args()
     
@@ -32,15 +57,29 @@ def main():
         browse_anime(results)
     
     elif args.command == "list":
-        entries = anilist.get_watchlist(args.username)
+        status="CURRENT"
+        
+        if args.completed:
+            status = "COMPLETED"
+        elif args.planning:
+            status = "PLANNING"
+        elif args.dropped:
+            status = "DROPPED"
+        elif args.all:
+            status = None
+        
+        entries = anilist.get_watchlist(args.username, status)
+        
         if not entries:
-            print(f"User {args.username} is currently not watching any animes.")
+            print(f"No animes found.")
             return
         
         anime_list = [
             {
                 **entry["media"],
-                "progress": entry["progress"]
+                "entry_id": entry["id"],
+                "progress": entry["progress"],
+                "status": entry["status"]
             }
             for entry in entries
         ]

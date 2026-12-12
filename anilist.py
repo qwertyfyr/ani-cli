@@ -70,16 +70,18 @@ def search_anime(title):
     data = graphql(query, {"search": title}, token=get_token())
     return data["Page"]["media"]
 
-def get_watchlist(username):
+def get_watchlist(username, status="CURRENT"):
     query="""
-    query ($username: String) {
+    query ($username: String, $status: MediaListStatus) {
         MediaListCollection(
             userName: $username
             type: ANIME
-            status: CURRENT
+            status: $status
         ) {
             lists {
                 entries {
+                    id
+                    status
                     progress 
                     media {
                         id
@@ -95,7 +97,7 @@ def get_watchlist(username):
     }
     """
     
-    data = graphql(query, {"username": username}, token=get_token())
+    data = graphql(query, {"username": username, "status": status}, token=get_token())
     lists = data["MediaListCollection"]["lists"] or []
     
     return [
