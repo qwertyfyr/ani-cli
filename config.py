@@ -4,10 +4,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # AniList configuration
-DB_API_URL = os.getenv(
-    "DB_API_URL",
-    "https://graphql.anilist.co"
-)
+DB_API_URL = os.getenv("DB_API_URL", "https://graphql.anilist.co")
 
 CLIENT_ID = os.getenv("CLIENT_ID")
 

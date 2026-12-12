@@ -2,23 +2,20 @@ import requests
 from config import DB_API_URL
 from auth import get_token
 
+
 def graphql(query, variables=None, token=None):
-    headers={}
-    
-    if token: 
+    headers = {}
+
+    if token:
         headers["Authorization"] = f"Bearer {token}"
-        
+
     response = requests.post(
         DB_API_URL,
-        json={
-            "query": query,
-            "variables": variables or {}
-        },
+        json={"query": query, "variables": variables or {}},
         headers=headers,
-        timeout=15
+        timeout=15,
     )
-    
-    
+
     try:
         result = response.json()
     except ValueError:
@@ -35,11 +32,12 @@ def graphql(query, variables=None, token=None):
 
     if "errors" in result:
         raise RuntimeError("AniList GraphQL request failed")
-    
+
     return result["data"]
 
+
 def get_user():
-    query= """
+    query = """
     query {
         Viewer {
             id
@@ -50,8 +48,9 @@ def get_user():
     data = graphql(query, token=get_token())
     return data["Viewer"]
 
+
 def search_anime(title):
-    query="""
+    query = """
     query ($search: String) {
         Page(perPage: 10) {
             media(search: $search, type: ANIME) {
@@ -70,8 +69,9 @@ def search_anime(title):
     data = graphql(query, {"search": title}, token=get_token())
     return data["Page"]["media"]
 
+
 def get_watchlist(username, status="CURRENT"):
-    query="""
+    query = """
     query ($username: String, $status: MediaListStatus) {
         MediaListCollection(
             userName: $username
@@ -96,15 +96,12 @@ def get_watchlist(username, status="CURRENT"):
         }
     }
     """
-    
+
     data = graphql(query, {"username": username, "status": status}, token=get_token())
     lists = data["MediaListCollection"]["lists"] or []
-    
-    return [
-        entry
-        for group in lists
-        for entry in group["entries"]
-    ]
+
+    return [entry for group in lists for entry in group["entries"]]
+
 
 def get_progress(anime_id):
     query = """
@@ -123,17 +120,13 @@ def get_progress(anime_id):
         }
     }
     """
-    data = graphql(
-        query,
-        {"id": anime_id},
-        token = get_token()
-    )
-    
+    data = graphql(query, {"id": anime_id}, token=get_token())
+
     anime = data["Media"]
-    
+
     if anime is None:
         return None
-    
+
     entry = anime["mediaListEntry"]
 
     return {
@@ -141,9 +134,10 @@ def get_progress(anime_id):
         "title": anime["title"]["romaji"],
         "entry_id": entry["id"] if entry else None,
         "progress": entry["progress"] if entry else 0,
-        "episodes": anime["episodes"]
+        "episodes": anime["episodes"],
     }
-        
+
+
 def update_progress(anime_id, episode, entryId=None):
     mutation = """
     mutation(
@@ -164,15 +158,17 @@ def update_progress(anime_id, episode, entryId=None):
         }
     }
     """
-    
-    variables = {"id": entryId, "mediaId": anime_id, "progress": episode, "status": "CURRENT" if entryId is None else None }
-    
-    return graphql(
-        mutation,
-        variables, 
-        token =get_token()
-    )["SaveMediaListEntry"]
-        
+
+    variables = {
+        "id": entryId,
+        "mediaId": anime_id,
+        "progress": episode,
+        "status": "CURRENT" if entryId is None else None,
+    }
+
+    return graphql(mutation, variables, token=get_token())["SaveMediaListEntry"]
+
+
 def favourite_anime(anime_id):
     mutation = """
     mutation($animeId: Int) {
@@ -184,9 +180,7 @@ def favourite_anime(anime_id):
             }
         }
         }"""
-        
-    return graphql(
-        mutation,
-        {"animeId": anime_id},
-        token= get_token()
-        )["ToggleFavourite"]
+
+    return graphql(mutation, {"animeId": anime_id}, token=get_token())[
+        "ToggleFavourite"
+    ]
